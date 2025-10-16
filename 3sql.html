@@ -1,0 +1,97 @@
+<!-- CONDITION AND EXPRESSION  -->
+CREATE TABLE Client (
+    Clien_id INT IDENTITY (1,1) PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50),
+    Place VARCHAR(50) DEFAULT 'Nairobi',
+    Salary DECIMAL(10,2) CHECK (salary > 0),
+    Email VARCHAR(100) UNIQUE
+);
+
+INSERT INTO Client (FirstName, LastName, Place, Salary, Email)
+VALUES
+('John', 'Omondi', 'Kisumu', 55000.00, 'john.omondi@email.com'),
+('Mary', 'Mutua', DEFAULT, 62000.00, 'mary.mutua@email.com'),
+('Brian', 'Kiptoo', 'Eldoret', 48000.00, 'brian.kiptoo@email.com'),
+('Alice', 'Wambui', 'Nairobi', 70000.00, 'alice.wambui@email.com'),
+('Peter', 'Otieno', DEFAULT, 53000.00, 'peter.otieno@email.com');
+SELECT * FROM Client;
+
+<!-- note:SELECT — Display Computed Results (EXPRESSION)-->
+
+SELECT * FROM Client;
+SELECT 
+    FirstName,
+    LastName,
+    Salary,
+    Salary * 0.10 AS TaxAmount,     -- 10% tax calculation
+    Salary + (Salary * 0.10) AS TotalWithTax
+FROM Client;
+
+<!-- WHERE — Filter Data
+The WHERE clause is used to select only rows that meet a certain condition. (CONDITION)-->
+SELECT 
+    FirstName,
+    Salary,
+    Place
+FROM Client
+WHERE Salary > 50000 AND Place = 'Nairobi';
+<!-- 
+CHECK — Constraint Example
+You use CHECK when creating or altering a table to validate column values. -->
+
+ALTER TABLE Client
+ADD CONSTRAINT CHK_Client_Salary CHECK (Salary >= 1000 AND Salary <= 60000);
+SELECT *FROM Client
+
+SELECT *FROM Client
+INSERT INTO Client (FirstName, LastName, Salary, Email)
+VALUES ('David', 'Otieno', 200, 'david.otieno@email.com');
+
+
+<!-- USE OF INDEXES AND PERFORMANCE -->
+USE KPCCompany
+CREATE TABLE Employee (
+    EmployeeID INT IDENTITY(1,1) PRIMARY KEY,    -- Auto-increment employee ID
+    FirstName VARCHAR(50) NOT NULL,              -- Employee's first name
+    LastName VARCHAR(50) NOT NULL,               -- Employee's last name
+    Department VARCHAR(50) NOT NULL,             -- Department name
+    Salary DECIMAL(10,2) CHECK (Salary > 0),     -- Salary must be positive
+    BankAccount VARCHAR(30) UNIQUE               -- Bank account must be unique
+);
+
+INSERT INTO Employee (FirstName, LastName, Department, Salary, BankAccount)
+VALUES
+('John', 'Omondi', 'Finance', 65000.00, 'ACC12345'),
+('Mary', 'Mutua', 'IT', 72000.00, 'ACC23456'),
+('Brian', 'Kiptoo', 'HR', 48000.00, 'ACC34567'),
+('Alice', 'Wambui', 'Marketing', 51000.00, 'ACC45678'),
+('Peter', 'Otieno', 'Finance', 35000.00, 'ACC56789');
+
+CREATE CLUSTERED INDEX IX_Employee_EmployeeID
+ON Employee(EmployeeID);
+
+CREATE NONCLUSTERED INDEX IX_Employee_Salary
+ON Employee(Salary);
+<!-- 
+USE OF SET OPERATORS CTEs AND CUSTOM DIRECTIVES USE TABLE DB OF KPCCompany above and table of employee -->
+SELECT* FROM Employee
+SELECT firstname, department FROM Employee
+WHERE department = 'IT'
+UNION
+SELECT firstname, department FROM Employee
+WHERE department = 'HR';
+
+SELECT firstname FROM Employee WHERE department = 'Accounts'
+INTERSECT
+SELECT firstname FROM Employee WHERE salary < 80000;
+
+
+
+SELECT firstname FROM Employee WHERE department = 'Finance'
+EXCEPT
+SELECT firstname FROM Employee WHERE salary > 40000;
+
+
+
+
